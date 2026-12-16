@@ -1,0 +1,27 @@
+[package]
+name = "xj_render_poc"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+# 标准版：与开发版共用同一份源码，差异用 cfg(feature = "sale") 或 variant.rs 控制
+sale = []
+
+[dependencies]
+image = "0.25.10"
+serde_json = "1.0"
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_DirectWrite", "Win32_Graphics_Dwm", "Win32_System_LibraryLoader", "Win32_System_Com", "Win32_Graphics_Gdi", "Win32_UI_Controls", "Win32_System_Threading", "Win32_System_Memory", "Win32_Security", "Win32_UI_Shell", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_UI_Input_KeyboardAndMouse", "Win32_Graphics_DirectComposition", "Win32_System_Performance", "Win32_System_Diagnostics_ToolHelp"] }
+windows-numerics = "0.101"
+
+[profile.release]
+lto = true
+codegen-units = 1
+# 原先按体积优化（"z"）。用 `--bench 400`（1440×2560，离屏、只计 draw_scene）
+# 同口径实测三档，取平均帧耗时 / 产物：
+#   "z" 4.42~4.53 ms / 3260 KB    "s" 4.11~4.20 ms / 3486 KB    3: 3.89~3.96 ms / 5607 KB
+# 挂件跑 30fps（33 ms 预算），这几档都远没到瓶颈；"s" 白拿 6% 只多 226 KB，
+# 3 再多 5% 却要多 2.1 MB，所以取 "s"。要极致速度可改 3。
+opt-level = "s"
+strip = true
+panic = "abort"

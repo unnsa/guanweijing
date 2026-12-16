@@ -1,0 +1,184 @@
+{
+  "skin": {
+    "accent": "#4fc08a",
+    "accent2": "#4fc08a",
+    "anim_fps": 30,
+    "art_image": "guanweijing_bg.png",
+    "bad": "#b3352a",
+    "bar": "#4fc08a",
+    "bar_bg": "rgba(70,100,90,52)",
+    "bar_track": [
+      70,
+      100,
+      90
+    ],
+    "bar_track_alpha": 60,
+    "bell": "#c09a4c",
+    "bell_dim": "#5f7a70",
+    "bg": "rgba(24,38,34,244)",
+    "bg_bottom": [
+      26,
+      42,
+      38
+    ],
+    "bg_cool_tune": false,
+    "bg_cover": true,
+    "bg_rgb": [
+      26,
+      42,
+      38
+    ],
+    "bg_top": [
+      40,
+      62,
+      56
+    ],
+    "border": "#2a4440",
+    "border_alpha": 150,
+    "canvas_h": 640,
+    "clock": true,
+    "clock_color": "#9fc8b4",
+    "clock_num_color": "#a2bfb0",
+    "code": "XIUXIAN",
+    "decor": "seal",
+    "duo_babies": true,
+    "duo_y": 120,
+    "faint": "#5f7a70",
+    "foam": "#d8ecdd",
+    "fog_a": 146,
+    "fog_knee": 318,
+    "fog_rgb": [
+      11,
+      20,
+      19
+    ],
+    "fog_y0": 296,
+    "footer_left": "观微镜 · 桌面硬件监控",
+    "footer_metrics": [
+      "cpu_clock"
+    ],
+    "footer_metrics2": [
+      "gpu_fan"
+    ],
+    "footer_text": false,
+    "footer_y": 600,
+    "footer_y2": 616,
+    "fps_label": "目力",
+    "gauge_pitch": 36,
+    "gauge_rows": [],
+    "gauge_y0": 344,
+    "glow": "#123028",
+    "glow_strength": 0.1,
+    "inner_line": "#1a3028",
+    "inner_line_alpha": 80,
+    "inscription_color": "#9fc8b4",
+    "label_color": "#cfe0d0",
+    "label_face": "华文楷体",
+    "lamp": "#e0b860",
+    "layout": "xihu",
+    "layout_v": 1.416,
+    "letter": true,
+    "metric_labels": {
+      "cpu_clock": "元婴周天",
+      "cpu_temp": "丹火",
+      "fps": "目力",
+      "gpu_clock": "本体周天",
+      "gpu_fan": "神风",
+      "gpu_power": "辟邪神雷",
+      "gpu_temp": "冰焰",
+      "net": "传音"
+    },
+    "mot_rgb": [
+      150,
+      185,
+      165
+    ],
+    "mount_line": "#2a4440",
+    "mount_line_alpha": 130,
+    "muted": "#a2bfb0",
+    "name": "观微镜",
+    "name_dim": "#5f7a70",
+    "num_face": "Microsoft YaHei",
+    "ok": "#4fc08a",
+    "pair_gap": 95,
+    "panel_alpha": 244,
+    "paper_bottom": [
+      24,
+      40,
+      36
+    ],
+    "paper_top": [
+      36,
+      54,
+      48
+    ],
+    "pool_ink": "#3aa878",
+    "preface_char": "道",
+    "qing_far": [
+      60,
+      110,
+      100
+    ],
+    "qing_near": [
+      24,
+      52,
+      46
+    ],
+    "radius": 2,
+    "ridge_far": "#33544c",
+    "ridge_near": "#223c36",
+    "rule_rgb": [
+      196,
+      156,
+      74
+    ],
+    "seal": false,
+    "seal_char": "凡",
+    "seal_color": "#b3352a",
+    "seal_ink": "#f2f7ee",
+    "section_label": {
+      "CPU": "元婴",
+      "GPU": "本体",
+      "SYSTEM": "灵台"
+    },
+    "silk_bottom": [
+      30,
+      50,
+      46
+    ],
+    "silk_top": [
+      52,
+      78,
+      70
+    ],
+    "slip_a": 84,
+    "slip_fe": 20,
+    "slip_line_a": 34,
+    "slip_line_rgb": [
+      196,
+      156,
+      74
+    ],
+    "slip_rgb": [
+      18,
+      32,
+      28
+    ],
+    "snow": "#e8f2ea",
+    "stone": "#2c4a42",
+    "sub_face": "Microsoft YaHei",
+    "subtitle": "观微镜 · 桌面硬件监控",
+    "text": "#e6f0e0",
+    "title": "观微镜",
+    "title_color": "#eef4e8",
+    "title_face": "华文行楷",
+    "tower_lit": "#c8a050",
+    "v_inscription": "",
+    "v_title": "",
+    "wall_face": "#e8f2ea",
+    "wall_roof": "#1a2c28",
+    "warn": "#c0a04a",
+    "water": "#3f7a68",
+    "willow": "#3f8a5c"
+  }
+}

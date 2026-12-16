@@ -1,0 +1,12 @@
+# Rust build outputs
+/rust/xj_render_poc/target/
+/rust/xj_render_poc/sale/target/
+/rust/xj_render_poc/sale/dist/
+
+# Python / OS / IDE
+__pycache__/
+*.py[cod]
+.vs/
+*.user
+.DS_Store
+Thumbs.db

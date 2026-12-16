@@ -1,0 +1,33 @@
+// 观微镜（标准版 / --features sale）的 Windows 资源
+#pragma code_page(65001)
+
+1 ICON "..\\..\\app_icon.ico"
+
+1 VERSIONINFO
+    FILEVERSION     2,1,5,0
+    PRODUCTVERSION  2,1,5,0
+    FILEFLAGSMASK   0x3fL
+    FILEFLAGS       0x0L
+    FILEOS          0x40004L
+    FILETYPE        0x1L
+    FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "CompanyName",      "观微镜"
+            VALUE "FileDescription",  "观微镜 · 桌面硬件监控"
+            VALUE "FileVersion",      "2.1.5.0"
+            VALUE "InternalName",     "观微镜"
+            VALUE "LegalCopyright",   "观微镜"
+            VALUE "OriginalFilename", "观微镜.exe"
+            VALUE "ProductName",      "观微镜"
+            VALUE "ProductVersion",   "2.1.5.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
