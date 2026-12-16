@@ -22,7 +22,7 @@
 前往 [Releases](https://github.com/unnsa/guanweijing/releases/latest) 下载最新安装包，例如：
 
 ```text
-GuanWeiJing_Setup_v2.1.5.exe
+GuanWeiJing_Setup_v1.0.0.exe
 ```
 
 系统要求：Windows 10 / 11 x64。
@@ -62,7 +62,7 @@ cd rust\xj_render_poc
 powershell -ExecutionPolicy Bypass -File .\sale\build_sale.ps1
 ```
 
-产物在 `sale\dist\观微镜\` 和 `sale\dist\观微镜_安装版_v2.1.5.exe`。脚本会自动查找 Inno Setup 的 `ISCC.exe`，也可以把 Inno Setup 目录加入 `PATH`。
+产物在 `sale\dist\观微镜\` 和 `sale\dist\观微镜_安装版_v1.0.0.exe`。脚本会自动查找 Inno Setup 的 `ISCC.exe`，也可以把 Inno Setup 目录加入 `PATH`。
 
 传感器服务预编译文件和依赖已经放在 `rust\xj_render_poc\sale\tools\sensor\`，直接运行打包脚本即可。需要重新编译传感器宿主时，在仓库根目录执行：
 

@@ -5,7 +5,7 @@
 
 #define MyAppName "观微镜"
 #define MyAppExeName "观微镜.exe"
-#define MyAppVersion "2.1.5"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "观微镜"
 #define MyAppURL ""
 ; 独立 AppId：与开发版安装信息分开

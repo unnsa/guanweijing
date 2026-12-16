@@ -22,7 +22,7 @@
 产物：
 
 - `sale\dist\观微镜\观微镜.exe`
-- `sale\dist\观微镜_安装版_v2.1.5.exe`
+- `sale\dist\观微镜_安装版_v1.0.0.exe`
 
 只编译不打包：
 

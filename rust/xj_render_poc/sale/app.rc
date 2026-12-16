@@ -4,8 +4,8 @@
 1 ICON "..\\..\\app_icon.ico"
 
 1 VERSIONINFO
-    FILEVERSION     2,1,5,0
-    PRODUCTVERSION  2,1,5,0
+    FILEVERSION     1,0,0,0
+    PRODUCTVERSION  1,0,0,0
     FILEFLAGSMASK   0x3fL
     FILEFLAGS       0x0L
     FILEOS          0x40004L
@@ -18,12 +18,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "观微镜"
             VALUE "FileDescription",  "观微镜 · 桌面硬件监控"
-            VALUE "FileVersion",      "2.1.5.0"
+            VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "观微镜"
             VALUE "LegalCopyright",   "观微镜"
             VALUE "OriginalFilename", "观微镜.exe"
             VALUE "ProductName",      "观微镜"
-            VALUE "ProductVersion",   "2.1.5.0"
+            VALUE "ProductVersion",   "1.0.0.0"
         END
     END
     BLOCK "VarFileInfo"

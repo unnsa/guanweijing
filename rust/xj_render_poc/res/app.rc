@@ -1,14 +1,14 @@
 // 观微镜.exe 的 Windows 资源：图标 + 版本信息
 //
 // 由 build.rs 调用 rc.exe 编译成 app.res，再交给链接器。改这里的版本号时，
-// 记得同步 installer_rust.iss 里的 MyAppVersion。
+// 记得同步 installer_sale.iss 里的 MyAppVersion。
 #pragma code_page(65001)
 
 1 ICON "..\\..\\app_icon.ico"
 
 1 VERSIONINFO
-    FILEVERSION     2,1,5,0
-    PRODUCTVERSION  2,1,5,0
+    FILEVERSION     1,0,0,0
+    PRODUCTVERSION  1,0,0,0
     FILEFLAGSMASK   0x3fL
     FILEFLAGS       0x0L
     FILEOS          0x40004L
@@ -21,12 +21,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "观微镜"
             VALUE "FileDescription",  "观微镜 · 桌面硬件监控"
-            VALUE "FileVersion",      "2.1.5.0"
+            VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "观微镜"
             VALUE "LegalCopyright",   "观微镜"
             VALUE "OriginalFilename", "观微镜.exe"
             VALUE "ProductName",      "观微镜"
-            VALUE "ProductVersion",   "2.1.5.0"
+            VALUE "ProductVersion",   "1.0.0.0"
         END
     END
     BLOCK "VarFileInfo"

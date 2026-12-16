@@ -292,7 +292,7 @@ pub unsafe fn hotkey_register(hwnd: HWND) -> bool {
 }
 
 /// 关于：说清这软件是什么、怎么用（穿透窗口没有可见的说明书，这条最要紧）
-pub const VERSION: &str = "2.1.5";
+pub const VERSION: &str = "1.0.0";
 
 pub unsafe fn about() {
     let body = format!(

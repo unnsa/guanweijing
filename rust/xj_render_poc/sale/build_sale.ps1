@@ -51,4 +51,4 @@ if (-not $iscc) {
 & $iscc (Join-Path $saleDir 'installer_sale.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC 编译失败" }
 
-Write-Host "观微镜构建完成：$(Join-Path $saleDir 'dist\观微镜_安装版_v2.1.5.exe')"
+Write-Host "观微镜构建完成：$(Join-Path $saleDir 'dist\观微镜_安装版_v1.0.0.exe')"
