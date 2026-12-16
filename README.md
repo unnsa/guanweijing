@@ -105,7 +105,8 @@ python build_sensor.py
 
 ## 支持作者
 
-如果觉得好用，欢迎点个 Star。也可以请作者喝杯咖啡：
+如果觉得好用，欢迎点个 Star。如果愿意，也可以用微信扫码请作者喝杯咖啡（自愿支持，不影响任何功能）：
 
-<!-- 收款码图片放到 docs/support.png 后，把下面这行取消注释 -->
-<!-- ![请作者喝咖啡](docs/support.png) -->
+<p align="center">
+  <img src="docs/support.png" width="320" alt="微信赞赏码">
+</p>

@@ -774,6 +774,7 @@ unsafe fn show_menu(hwnd: HWND) {
         }
         shell::IDM_QUIT => { PostQuitMessage(0); }
         shell::IDM_ABOUT => { shell::about(); }
+        shell::IDM_SUPPORT => { shell::support(hwnd); }
         shell::IDM_SKIN_OPEN => {
             shell::open_skin_dir(&paths::asset_root());
         }

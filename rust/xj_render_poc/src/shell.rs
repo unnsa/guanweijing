@@ -6,11 +6,18 @@
 use std::path::PathBuf;
 
 use windows::core::{Result, HSTRING, w, PCWSTR};
-use windows::Win32::Foundation::{HWND, POINT, RECT};
+use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO,
-    MONITOR_DEFAULTTONEAREST,
+    BeginPaint, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, CLEARTYPE_QUALITY, CLIP_DEFAULT_PRECIS,
+    CreateFontW, CreatePen, CreateSolidBrush, DEFAULT_CHARSET, DEFAULT_PITCH, DeleteObject,
+    DIB_RGB_COLORS, DT_CENTER, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DrawTextW, EndPaint,
+    FF_SWISS, FW_NORMAL, FW_SEMIBOLD, FONT_WEIGHT, FillRect, GetMonitorInfoW, HDC, HFONT, HGDIOBJ,
+    MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST, OUT_DEFAULT_PRECIS,
+    PAINTSTRUCT, PS_SOLID, RoundRect, SRCCOPY, SelectObject, SetBkMode, SetTextColor,
+    StretchDIBits, TRANSPARENT,
 };
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::HiDpi::{GetDpiForSystem, GetDpiForWindow};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     RegisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
 };
@@ -29,6 +36,7 @@ pub const IDM_QUIT: u32 = 3;
 pub const IDM_FULL: u32 = 405;                // 全屏
 pub const IDM_MOVE: u32 = 408;                // 换屏（全屏态解除穿透、可拖动）
 pub const IDM_ABOUT: u32 = 402;
+pub const IDM_SUPPORT: u32 = 403;             // 支持作者（微信赞赏码弹窗）
 pub const IDM_SCALE_BASE: u32 = 300;          // 尺寸子菜单，第 i 项 = IDM_SCALE_BASE + i
 pub const IDM_SKIN_OPEN: u32 = 411;           // 打开皮肤目录
 pub const IDM_LAYOUT_EDIT: u32 = 412;         // 自定义布局：进入编辑
@@ -248,6 +256,7 @@ pub unsafe fn popup_menu(hwnd: HWND, m: &MenuState) -> u32 {
     let _ = AppendMenuW(menu, MF_STRING, IDM_SKIN_OPEN as usize, &HSTRING::from("打开皮肤目录"));
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, w!(""));
     let _ = AppendMenuW(menu, MF_STRING, IDM_ABOUT as usize, &HSTRING::from("关于"));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_SUPPORT as usize, &HSTRING::from("支持作者"));
     let _ = AppendMenuW(menu, MF_STRING, IDM_QUIT as usize, &HSTRING::from("退出"));
 
     let mut pt = POINT::default();
@@ -314,6 +323,264 @@ pub unsafe fn about() {
     );
     let _ = MessageBoxW(None, &HSTRING::from(body.as_str()), &HSTRING::from("关于 观微镜"),
                         MB_OK | MB_ICONINFORMATION);
+}
+
+// ============ 支持作者：内嵌微信赞赏码弹窗 ============
+// 赞赏码 PNG 编译进 exe，不依赖资源目录，也不影响安装包脚本。
+
+const SUPPORT_PNG: &[u8] = include_bytes!("../res/support.png");
+const SUPPORT_CLASS: &str = "XjSupportAuthorWnd";
+
+struct SupportDlg {
+    px: i32,
+    bgra: Vec<u8>,
+    dpi: f32,
+}
+
+static SUPPORT_DATA: std::sync::Mutex<Option<SupportDlg>> = std::sync::Mutex::new(None);
+
+fn rgb(r: u8, g: u8, b: u8) -> COLORREF {
+    COLORREF(r as u32 | ((g as u32) << 8) | ((b as u32) << 16))
+}
+
+fn support_client_size(dpi: f32) -> (i32, i32) {
+    ((460.0 * dpi).round() as i32, (540.0 * dpi).round() as i32)
+}
+
+fn support_close_rect(dpi: f32) -> RECT {
+    let s = |v: f32| (v * dpi).round() as i32;
+    RECT { left: s(170.0), top: s(466.0), right: s(290.0), bottom: s(504.0) }
+}
+
+unsafe fn support_font(px: f32, weight: FONT_WEIGHT) -> HFONT {
+    let mut face: Vec<u16> = "Microsoft YaHei UI".encode_utf16().collect();
+    face.push(0);
+    CreateFontW(
+        -(px.round().max(1.0) as i32),
+        0, 0, 0, weight.0 as i32, 0, 0, 0,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+        (DEFAULT_PITCH.0 | FF_SWISS.0) as u32,
+        PCWSTR(face.as_ptr()),
+    )
+}
+
+unsafe fn support_draw_text(hdc: HDC, text: &str, rc: &mut RECT, font: HFONT, color: COLORREF) {
+    let old = SelectObject(hdc, HGDIOBJ(font.0));
+    SetTextColor(hdc, color);
+    SetBkMode(hdc, TRANSPARENT);
+    let mut w: Vec<u16> = text.encode_utf16().collect();
+    let _ = DrawTextW(hdc, &mut w, rc, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+    SelectObject(hdc, old);
+}
+
+unsafe fn support_paint(hwnd: HWND, hdc: HDC, d: &SupportDlg) {
+    let mut client = RECT::default();
+    let _ = GetClientRect(hwnd, &mut client);
+    let bg = CreateSolidBrush(rgb(255, 255, 255));
+    let _ = FillRect(hdc, &client, bg);
+    let _ = DeleteObject(HGDIOBJ(bg.0));
+
+    let dpi = d.dpi;
+    let s = |v: f32| (v * dpi).round() as i32;
+    let f_title = support_font(26.0 * dpi, FW_SEMIBOLD);
+    let f_sub = support_font(15.0 * dpi, FW_NORMAL);
+    let f_note = support_font(13.0 * dpi, FW_NORMAL);
+    let f_btn = support_font(15.0 * dpi, FW_SEMIBOLD);
+
+    let mut r = RECT { left: s(20.0), top: s(20.0), right: s(440.0), bottom: s(58.0) };
+    support_draw_text(hdc, "支持作者", &mut r, f_title, rgb(30, 36, 43));
+
+    let mut r = RECT { left: s(20.0), top: s(60.0), right: s(440.0), bottom: s(86.0) };
+    support_draw_text(hdc, "如果观微镜对你有帮助，欢迎扫码请作者喝杯咖啡", &mut r, f_sub, rgb(90, 100, 112));
+
+    // 赞赏码已按当前 DPI 预缩放为 32bpp BGRA，逐像素 1:1 绘制保证二维码清晰
+    let qx = (client.right - d.px) / 2;
+    let qy = s(96.0);
+    let mut bmi = BITMAPINFO::default();
+    bmi.bmiHeader = BITMAPINFOHEADER {
+        biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+        biWidth: d.px,
+        biHeight: -d.px,
+        biPlanes: 1,
+        biBitCount: 32,
+        biCompression: BI_RGB.0 as u32,
+        ..Default::default()
+    };
+    let _ = StretchDIBits(
+        hdc, qx, qy, d.px, d.px, 0, 0, d.px, d.px,
+        Some(d.bgra.as_ptr() as *const std::ffi::c_void),
+        &bmi, DIB_RGB_COLORS, SRCCOPY,
+    );
+
+    let mut r = RECT { left: s(20.0), top: s(422.0), right: s(440.0), bottom: s(446.0) };
+    support_draw_text(hdc, "微信扫码 · 自愿支持，不影响任何功能", &mut r, f_note, rgb(154, 122, 69));
+
+    let br = support_close_rect(dpi);
+    let fill = CreateSolidBrush(rgb(238, 194, 104));
+    let pen = CreatePen(PS_SOLID, 1, rgb(224, 174, 78));
+    let old_br = SelectObject(hdc, HGDIOBJ(fill.0));
+    let old_pen = SelectObject(hdc, HGDIOBJ(pen.0));
+    let radius = s(19.0);
+    let _ = RoundRect(hdc, br.left, br.top, br.right, br.bottom, radius, radius);
+    SelectObject(hdc, old_pen);
+    SelectObject(hdc, old_br);
+    let _ = DeleteObject(HGDIOBJ(pen.0));
+    let _ = DeleteObject(HGDIOBJ(fill.0));
+
+    let mut r = br;
+    support_draw_text(hdc, "关闭", &mut r, f_btn, rgb(43, 33, 18));
+
+    let _ = DeleteObject(HGDIOBJ(f_title.0));
+    let _ = DeleteObject(HGDIOBJ(f_sub.0));
+    let _ = DeleteObject(HGDIOBJ(f_note.0));
+    let _ = DeleteObject(HGDIOBJ(f_btn.0));
+}
+
+unsafe extern "system" fn support_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    match msg {
+        WM_ERASEBKGND => LRESULT(1),
+        WM_PAINT => {
+            let mut ps = PAINTSTRUCT::default();
+            let hdc = BeginPaint(hwnd, &mut ps);
+            if let Ok(data) = SUPPORT_DATA.lock() {
+                if let Some(d) = data.as_ref() {
+                    support_paint(hwnd, hdc, d);
+                }
+            }
+            let _ = EndPaint(hwnd, &ps);
+            LRESULT(0)
+        }
+        WM_LBUTTONUP => {
+            let x = (lparam.0 & 0xFFFF) as i16 as i32;
+            let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+            let hit = SUPPORT_DATA.lock().ok().and_then(|g| {
+                g.as_ref().map(|d| {
+                    let r = support_close_rect(d.dpi);
+                    x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+                })
+            }).unwrap_or(false);
+            if hit {
+                let _ = DestroyWindow(hwnd);
+            }
+            LRESULT(0)
+        }
+        WM_KEYDOWN => {
+            if wparam.0 == 0x1B || wparam.0 == 0x0D {
+                let _ = DestroyWindow(hwnd);
+                LRESULT(0)
+            } else {
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
+        }
+        WM_CLOSE => {
+            let _ = DestroyWindow(hwnd);
+            LRESULT(0)
+        }
+        WM_NCDESTROY => {
+            if let Ok(mut g) = SUPPORT_DATA.lock() {
+                g.take();
+            }
+            DefWindowProcW(hwnd, msg, wparam, lparam)
+        }
+        _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+    }
+}
+
+/// 支持作者：弹出内嵌的微信赞赏码弹窗（菜单「退出」上方入口）
+pub unsafe fn support(owner: HWND) {
+    let dpi_raw = if !owner.is_invalid() { GetDpiForWindow(owner) } else { GetDpiForSystem() };
+    let dpi = if dpi_raw == 0 { 1.0 } else { dpi_raw as f32 / 96.0 };
+    let rgba = match image::load_from_memory(SUPPORT_PNG) {
+        Ok(img) => img.to_rgba8(),
+        Err(e) => {
+            eprintln!("[support] 赞赏码解码失败：{e}");
+            let _ = MessageBoxW(Some(owner), &HSTRING::from("赞赏码图片加载失败。"), &HSTRING::from("支持作者"),
+                                MB_OK | MB_ICONWARNING);
+            return;
+        }
+    };
+    let px = (320.0 * dpi).round().clamp(160.0, 1280.0) as u32;
+    let scaled = image::imageops::resize(&rgba, px, px, image::imageops::FilterType::Lanczos3);
+    let mut bgra = Vec::with_capacity((px * px * 4) as usize);
+    for p in scaled.pixels() {
+        let [r, g, b, a] = p.0;
+        let a = a as u32;
+        let r = ((r as u32 * a + 255 * (255 - a)) / 255) as u8;
+        let g = ((g as u32 * a + 255 * (255 - a)) / 255) as u8;
+        let b = ((b as u32 * a + 255 * (255 - a)) / 255) as u8;
+        bgra.extend_from_slice(&[b, g, r, 0]);
+    }
+    if let Ok(mut g) = SUPPORT_DATA.lock() {
+        *g = Some(SupportDlg { px: px as i32, bgra, dpi });
+    }
+
+    let hmod = GetModuleHandleW(None).unwrap_or_default();
+    let hinst = HINSTANCE(hmod.0);
+    let cls = HSTRING::from(SUPPORT_CLASS);
+    let wc = WNDCLASSW {
+        style: CS_HREDRAW | CS_VREDRAW,
+        lpfnWndProc: Some(support_wndproc),
+        hInstance: hinst,
+        hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+        lpszClassName: PCWSTR(cls.as_ptr()),
+        ..Default::default()
+    };
+    let _ = RegisterClassW(&wc);
+
+    let title = HSTRING::from("支持作者 · 观微镜");
+    let (cw, ch) = support_client_size(dpi);
+    let dlg = match CreateWindowExW(
+        WS_EX_TOPMOST,
+        PCWSTR(cls.as_ptr()),
+        PCWSTR(title.as_ptr()),
+        WS_POPUP | WS_CAPTION | WS_SYSMENU,
+        0, 0, cw, ch,
+        None,
+        None,
+        Some(hinst),
+        None,
+    ) {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("[support] 创建赞赏码窗口失败：{e}");
+            if let Ok(mut g) = SUPPORT_DATA.lock() {
+                g.take();
+            }
+            return;
+        }
+    };
+
+    // 按窗口边框修正外框尺寸，并在挂件所在显示器内居中
+    let mut wr = RECT::default();
+    let mut cr = RECT::default();
+    let _ = GetWindowRect(dlg, &mut wr);
+    let _ = GetClientRect(dlg, &mut cr);
+    let outer_w = cw + ((wr.right - wr.left) - (cr.right - cr.left));
+    let outer_h = ch + ((wr.bottom - wr.top) - (cr.bottom - cr.top));
+    let mon = monitor_of(owner);
+    let x = mon.left + ((mon.right - mon.left) - outer_w) / 2;
+    let y = mon.top + ((mon.bottom - mon.top) - outer_h) / 2;
+    let _ = SetWindowPos(dlg, Some(HWND_TOPMOST), x, y, outer_w, outer_h, SWP_SHOWWINDOW);
+    let _ = ShowWindow(dlg, SW_SHOW);
+    let _ = SetForegroundWindow(dlg);
+
+    // 模态消息循环：只阻塞挂件主循环，关闭弹窗后继续运行
+    let mut msg = MSG::default();
+    while IsWindow(Some(dlg)).as_bool() {
+        let r = GetMessageW(&mut msg, None, 0, 0);
+        if r.0 <= 0 {
+            if r.0 == 0 {
+                let _ = DestroyWindow(dlg);
+                PostQuitMessage(msg.wParam.0 as i32);
+            }
+            break;
+        }
+        let _ = TranslateMessage(&msg);
+        let _ = DispatchMessageW(&msg);
+    }
+    if let Ok(mut g) = SUPPORT_DATA.lock() {
+        g.take();
+    }
 }
 
 /// 打开皮肤目录（资源管理器）
