@@ -22,7 +22,7 @@
 前往 [Releases](https://github.com/unnsa/guanweijing/releases/latest) 下载最新安装包，例如：
 
 ```text
-观微镜_安装版_v2.1.5.exe
+GuanWeiJing_Setup_v2.1.5.exe
 ```
 
 系统要求：Windows 10 / 11 x64。
