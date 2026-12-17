@@ -4,6 +4,12 @@
 
 ![观微镜预览](docs/preview.jpg)
 
+## 演示视频
+
+[![观微镜 v1.0.0 宣传片](docs/video_cover.jpg)](https://www.bilibili.com/video/BV16XmdzcEqu)
+
+▶ 点击封面在 B 站观看：<https://www.bilibili.com/video/BV16XmdzcEqu>
+
 ## 功能
 
 - 时间与网络上下行：左上角时辰，右上角「传音玉简」显示网速
