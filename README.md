@@ -40,6 +40,8 @@ GuanWeiJing_Setup_v1.0.0.exe
 3. 如果 360、腾讯电脑管家、火绒等拦截传感器服务或开机启动，请选择允许；否则 CPU 温度、频率、功耗可能显示为 `--`。
 4. 传感器服务只监听本机 `127.0.0.1:8099`，用于把本机硬件读数提供给挂件，不会上传数据。
 
+macOS 版：从 Releases 下载 `GuanWeiJing_Mac_v1.0.0.zip`，解压后把 `观微镜Mac.app` 拖入「应用程序」即可。首次打开若被系统拦截，右键 App → 打开。
+
 ## macOS 版
 
 macOS 原生版源码在 `mac/GuanWeiJingMac/`，使用 Swift + AppKit 实现，透明无边框悬浮在桌面上，不占用 Dock。
