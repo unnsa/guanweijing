@@ -1,6 +1,6 @@
 # 观微镜
 
-一个修仙风格的 Windows 桌面硬件监控挂件：用 Rust + Direct2D 绘制，透明置顶，占用低，把硬件读数做成洞府里的器物。
+一个修仙风格的桌面硬件监控挂件，提供 Windows 与 macOS 两个版本：Windows 版用 Rust + Direct2D 绘制，macOS 版用 Swift + AppKit 原生绘制。透明置顶、占用低，把硬件读数做成洞府里的器物。
 
 ![观微镜预览](docs/preview.jpg)
 
@@ -39,6 +39,27 @@ GuanWeiJing_Setup_v1.0.0.exe
 2. 当前安装包未做数字签名，首次运行 Windows 可能提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」即可。
 3. 如果 360、腾讯电脑管家、火绒等拦截传感器服务或开机启动，请选择允许；否则 CPU 温度、频率、功耗可能显示为 `--`。
 4. 传感器服务只监听本机 `127.0.0.1:8099`，用于把本机硬件读数提供给挂件，不会上传数据。
+
+## macOS 版
+
+macOS 原生版源码在 `mac/GuanWeiJingMac/`，使用 Swift + AppKit 实现，透明无边框悬浮在桌面上，不占用 Dock。
+
+- 菜单栏使用专属「圆镜 + 飞剑」图标，点击即可进入 / 退出调整模式
+- 调整模式下可拖拽各个指标的位置，并可在顶部控制条调节整体透明度（20%–100%，自动记住设置）
+- 显示 CPU、内存、GPU / 显存、网络上下行、电量等 macOS 可获取的指标
+- 背景透明，去掉了 macOS 无法获取的指标，也不包含 Windows 的游戏内监控
+- 所有设置仅保存在本机，不联网、不上传数据
+
+系统要求：macOS 13+，Apple Silicon（arm64）。
+
+从源码构建（需要 Xcode Command Line Tools）：
+
+```bash
+cd mac/GuanWeiJingMac
+./build_app.sh
+```
+
+产物在 `mac/GuanWeiJingMac/build/观微镜Mac.app`，可直接双击运行。
 
 ## 从源码构建
 
@@ -86,6 +107,10 @@ python build_sensor.py
 ├─ build_sensor.py              编译传感器服务宿主
 ├─ docs\                        README 预览图
 ├─ tools\sensor\sensor_host.cs  传感器服务源码
+├─ mac\
+│  └─ GuanWeiJingMac\
+│     ├─ build_app.sh           编译 macOS 版并生成 .app
+│     └─ Sources\               Swift 源码（界面、传感器、菜单栏）
 └─ rust\xj_render_poc\
    ├─ Cargo.toml / Cargo.lock
    ├─ build.rs                  Windows 资源编译

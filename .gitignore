@@ -10,3 +10,8 @@ __pycache__/
 *.user
 .DS_Store
 Thumbs.db
+
+# macOS / Swift build outputs
+/mac/GuanWeiJingMac/build/
+/mac/GuanWeiJingMac/.build/
+*.app/
